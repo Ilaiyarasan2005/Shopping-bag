@@ -1,0 +1,43 @@
+/* Admin pages and shared form helpers. Storefront uses Tailwind classes. */
+body { background: #fafafa; color: #0f172a; }
+.page-title { font-size: 1.8rem; font-weight: 700; margin: 0 0 20px; }
+.notice { padding: 24px 0; color: #64748b; }
+.muted { color: #64748b; font-size: 0.9rem; margin: 0.2rem 0; }
+.error { color: #dc2626; font-size: 0.95rem; }
+.success { color: #059669; font-size: 0.95rem; }
+
+.btn-primary, .btn-ghost {
+  font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 999px;
+  cursor: pointer; border: 1px solid #0f172a; text-decoration: none; display: inline-block; text-align: center;
+}
+.btn-primary { background: #0f172a; color: #fff; width: 100%; max-width: 320px; }
+.btn-primary:hover { background: #2563eb; border-color: #2563eb; }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: #0f172a; border-color: #cbd5e1; }
+.small { padding: 6px 12px; font-size: 0.85rem; }
+
+.form { display: grid; gap: 14px; max-width: 520px; }
+.form label { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 500; }
+input, textarea, select {
+  font: inherit; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+  background: #fff; color: #0f172a; width: 100%;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: #0f172a; }
+.form label.checkbox { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.form label.checkbox input { width: auto; }
+.login { max-width: 380px; margin: 60px auto; padding: 0 20px; }
+
+.admin { max-width: 1080px; margin: 0 auto; padding: 24px 20px; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.tab { font: inherit; padding: 8px 16px; border: 1px solid #e2e8f0; background: transparent; border-radius: 999px; cursor: pointer; }
+.tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.admin-grid { display: grid; gap: 28px; }
+@media (min-width: 900px) { .admin-grid { grid-template-columns: 1fr 1.2fr; align-items: start; } }
+.row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.item-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e2e8f0; }
+.order-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 14px; display: grid; gap: 6px; }
+.order-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.status-row { margin-top: 6px; max-width: 260px; display: grid; gap: 6px; }
+fieldset { margin: 0; }
+legend { font-size: 0.9rem; }
