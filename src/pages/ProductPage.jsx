@@ -1,0 +1,135 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { formatPrice, discountPercent, MAX_QTY } from '../lib/utils'
+import QuantityStepper from '../components/QuantityStepper'
+import { productFaq } from '../lib/site'
+import { useSeo } from '../lib/seo'
+
+export default function ProductPage() {
+  const { id } = useParams()
+  const [product, setProduct] = useState(null)
+  const [state, setState] = useState('loading')
+  const [qty, setQty] = useState(1)
+
+  useEffect(() => {
+    setState('loading')
+    setQty(1)
+    supabase
+      .from('products')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+      .then(({ data }) => {
+        setProduct(data)
+        setState(data ? 'ok' : 'missing')
+      })
+  }, [id])
+
+  const desc = product
+    ? (product.description || `Buy ${product.name} online at Shopping Bag. Size ${product.size || 'standard'}.`).slice(0, 155)
+    : ''
+
+  useSeo({
+    title: product ? `${product.name} | Shopping Bag` : 'Product | Shopping Bag',
+    description: desc,
+    image: product?.image_url || undefined,
+    path: `/product/${id}`,
+  })
+
+  if (state === 'loading') return <p className="px-4 py-10 text-slate-500">Loading…</p>
+  if (state === 'missing')
+    return (
+      <p className="px-4 py-10">
+        Product not found. <Link to="/" className="underline">Back to home</Link>
+      </p>
+    )
+
+  const soldOut = product.stock <= 0
+  const maxQty = Math.min(MAX_QTY, product.stock)
+  const off = discountPercent(product.price, product.original_price)
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-6">
+      <Link to="/#catalog" className="text-sm text-slate-600 hover:text-brand-ink">← Back to collection</Link>
+
+      <article className="grid md:grid-cols-2 gap-8 mt-6 items-start">
+        <div className="bg-slate-100 rounded-2xl overflow-hidden aspect-square">
+          {product.image_url ? (
+            <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-slate-300 text-6xl font-bold">{product.name[0]}</div>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-brand-goldDark">
+            {product.category || 'Products'} · {soldOut ? 'Out of stock' : 'In stock'}
+          </p>
+          <div>
+            <h1 className="text-3xl font-extrabold">{product.name}</h1>
+            <p className="text-xs text-slate-400 mt-1">Product ID: {product.id}</p>
+          </div>
+
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <span className="text-3xl font-extrabold">{formatPrice(product.price)}</span>
+            {product.original_price > product.price && (
+              <>
+                <span className="text-slate-400 line-through">{formatPrice(product.original_price)}</span>
+                <span className="text-sm font-semibold text-emerald-700">{off}% off</span>
+              </>
+            )}
+          </div>
+
+          {product.size && (
+            <div>
+              <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Size</span>
+              <span className="inline-block px-3 py-1.5 rounded-lg text-sm bg-brand-ink text-white">{product.size}</span>
+            </div>
+          )}
+
+          {product.description && <p className="text-slate-600 leading-relaxed whitespace-pre-line">{product.description}</p>}
+
+          {!soldOut && (
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Quantity</p>
+              <div className="flex items-center gap-4">
+                <QuantityStepper value={qty} max={maxQty} onChange={setQty} />
+                <p className="text-sm text-slate-500">{product.stock} in stock</p>
+              </div>
+              <p className="mt-4 text-lg">
+                Total: <span className="font-extrabold">{formatPrice(product.price * qty)}</span>
+              </p>
+            </div>
+          )}
+
+          <div className="pt-2">
+            {soldOut ? (
+              <button disabled className="w-full bg-slate-300 text-white font-bold uppercase py-3.5 rounded-lg">Sold out</button>
+            ) : (
+              <Link
+                to={`/buy/${product.id}?qty=${qty}`}
+                className="block text-center w-full bg-brand-gold hover:bg-yellow-400 text-brand-ink font-extrabold uppercase py-3.5 rounded-lg transition-colors"
+              >
+                Buy Now
+              </Link>
+            )}
+            <p className="text-xs text-slate-500 mt-3 text-center">Your order opens in WhatsApp after you enter delivery details.</p>
+          </div>
+        </div>
+      </article>
+
+      <section className="mt-16 border-t border-slate-200 pt-10">
+        <h2 className="text-xl font-extrabold mb-6">About {product.name}</h2>
+        <div className="grid md:grid-cols-2 gap-4">
+          {productFaq(product).map((f) => (
+            <div key={f.q} className="border border-slate-200 rounded-xl p-5">
+              <h3 className="font-bold">{f.q}</h3>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
