@@ -139,12 +139,13 @@ create policy "pin_admin_write" on serviceable_pincodes
 
 -- ---------------------------------------------------------------------
 -- 4. ORDER PLACEMENT (called by the checkout page)
---    Validates input, checks pincode and stock, reduces stock,
+--    Validates input, pincode, size and stock, reduces stock,
 --    reads the real price from the database, and saves the order.
+--    products.size holds the sizes offered, comma separated (e.g. "S,M,L").
 -- ---------------------------------------------------------------------
 
--- Remove the older 5-argument version if it still exists
 drop function if exists place_order(text, text, text, text, text);
+drop function if exists place_order(text, text, text, text, text, integer);
 
 create or replace function place_order(
   p_product_id    text,
@@ -152,7 +153,8 @@ create or replace function place_order(
   p_mobile        text,
   p_address       text,
   p_pincode       text,
-  p_quantity      integer default 1
+  p_quantity      integer default 1,
+  p_size          text default null
 )
 returns json
 language plpgsql
@@ -163,6 +165,9 @@ declare
   v_product products%rowtype;
   v_order_id uuid := gen_random_uuid();
   v_total integer;
+  v_size text := nullif(trim(coalesce(p_size, '')), '');
+  v_matched boolean := false;
+  v_option text;
 begin
   if p_customer_name is null or length(trim(p_customer_name)) < 2 then raise exception 'invalid_name'; end if;
   if p_mobile is null or p_mobile !~ '^[6-9][0-9]{9}$' then raise exception 'invalid_mobile'; end if;
@@ -176,23 +181,34 @@ begin
     raise exception 'pincode_not_serviceable';
   end if;
 
+  select * into v_product from products where id = p_product_id and is_active;
+  if v_product.id is null then raise exception 'product_not_found'; end if;
+
+  -- Size check: the chosen size must be one of the sizes the product offers
+  if coalesce(trim(v_product.size), '') = '' then
+    v_size := null;
+  else
+    if v_size is null then raise exception 'invalid_size'; end if;
+    for v_option in select trim(x) from unnest(string_to_array(v_product.size, ',')) as x loop
+      if lower(v_option) = lower(v_size) then
+        v_size := v_option;
+        v_matched := true;
+        exit;
+      end if;
+    end loop;
+    if not v_matched then raise exception 'invalid_size'; end if;
+  end if;
+
   -- Atomic stock reduction (fails if stock is not enough)
   update products set stock = stock - p_quantity
-   where id = p_product_id and is_active and stock >= p_quantity
-   returning * into v_product;
-
-  if v_product.id is null then
-    if exists (select 1 from products where id = p_product_id and is_active) then
-      raise exception 'out_of_stock';
-    end if;
-    raise exception 'product_not_found';
-  end if;
+   where id = p_product_id and stock >= p_quantity;
+  if not found then raise exception 'out_of_stock'; end if;
 
   v_total := v_product.price * p_quantity;
 
   insert into orders (id, product_id, product_name, amount, size,
                       customer_name, mobile, address, pincode, status, quantity)
-  values (v_order_id, v_product.id, v_product.name, v_total, v_product.size,
+  values (v_order_id, v_product.id, v_product.name, v_total, v_size,
           trim(p_customer_name), p_mobile, trim(p_address), p_pincode, 'pending', p_quantity);
 
   return json_build_object(
@@ -202,14 +218,14 @@ begin
     'price',      v_product.price,
     'quantity',   p_quantity,
     'total',      v_total,
-    'size',       v_product.size,
+    'size',       v_size,
     'image_url',  v_product.image_url
   );
 end;
 $$;
 
-revoke all on function place_order(text, text, text, text, text, integer) from public;
-grant execute on function place_order(text, text, text, text, text, integer) to anon, authenticated;
+revoke all on function place_order(text, text, text, text, text, integer, text) from public;
+grant execute on function place_order(text, text, text, text, text, integer, text) to anon, authenticated;
 
 
 -- ---------------------------------------------------------------------
