@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import ProductCard from '../components/ProductCard'
 import { TruckIcon, ChatIcon, ShieldIcon } from '../components/icons'
-import { CATEGORIES } from '../lib/utils'
+import { CATEGORIES, matchesSearch } from '../lib/utils'
+import BannerHero from '../components/BannerHero'
 import { HOME_FAQ } from '../lib/site'
 import { useSeo } from '../lib/seo'
 
@@ -34,7 +35,7 @@ export default function Home() {
 
   const list = useMemo(() => {
     let arr = (products || []).filter(
-      (p) => !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q)
+      (p) => matchesSearch(p, q)
     )
     if (sort === 'price-asc') arr = [...arr].sort((a, b) => a.price - b.price)
     if (sort === 'price-desc') arr = [...arr].sort((a, b) => b.price - a.price)
@@ -46,6 +47,7 @@ export default function Home() {
 
   return (
     <>
+      <BannerHero />
       <section className="max-w-6xl mx-auto px-4 pt-8 sm:pt-12">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-700">The everyday shopping destination</p>
         <h1 className="mt-3 text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight">

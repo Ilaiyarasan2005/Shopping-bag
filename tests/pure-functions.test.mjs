@@ -71,3 +71,21 @@ test('whatsappUrl encodes the message text', () => {
   const url = u.whatsappUrl('Hi & bye')
   assert.equal(url, 'https://wa.me/919514732936?text=Hi%20%26%20bye')
 })
+
+test('matchesSearch finds products by name, category, badge, size and description', () => {
+  const p = { name: 'Elegant Floral Kurti', description: 'Soft cotton', category: 'Women', badge: 'Bestseller', size: 'S,M,L' }
+  assert.equal(u.matchesSearch(p, ''), true)
+  assert.equal(u.matchesSearch(p, '   '), true)
+  assert.equal(u.matchesSearch(p, 'floral'), true)
+  assert.equal(u.matchesSearch(p, 'FLORAL'), true)
+  assert.equal(u.matchesSearch(p, 'women'), true)
+  assert.equal(u.matchesSearch(p, 'bestseller'), true)
+  assert.equal(u.matchesSearch(p, 'cotton'), true)
+  assert.equal(u.matchesSearch(p, 'M,L'), true)
+  assert.equal(u.matchesSearch(p, 'kids'), false)
+})
+
+test('matchesSearch does not crash on missing fields', () => {
+  assert.equal(u.matchesSearch({ name: 'Shirt' }, 'shirt'), true)
+  assert.equal(u.matchesSearch({ name: 'Shirt', description: null, category: null }, 'xyz'), false)
+})

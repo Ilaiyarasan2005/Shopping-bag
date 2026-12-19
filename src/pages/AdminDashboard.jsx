@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import AdminOrders from './AdminOrders'
 import AdminProducts from './AdminProducts'
+import AdminBanners from './AdminBanners'
 import { useSeo } from '../lib/seo'
 
 export default function AdminDashboard() {
@@ -66,9 +67,14 @@ export default function AdminDashboard() {
         <button className={tab === 'products' ? 'tab active' : 'tab'} onClick={() => setTab('products')}>
           Products
         </button>
+        <button className={tab === 'banners' ? 'tab active' : 'tab'} onClick={() => setTab('banners')}>
+          Banners
+        </button>
       </nav>
 
-      {tab === 'orders' ? <AdminOrders /> : <AdminProducts />}
+      {tab === 'orders' && <AdminOrders />}
+      {tab === 'products' && <AdminProducts />}
+      {tab === 'banners' && <AdminBanners />}
     </div>
   )
 }
