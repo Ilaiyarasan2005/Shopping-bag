@@ -8,9 +8,19 @@ export default function Layout() {
   const [params] = useSearchParams()
   const [q, setQ] = useState(params.get('q') || '')
 
+  // Live search: results update while typing. Keeps the current category filter.
+  function goSearch(value) {
+    const next = new URLSearchParams(params)
+    const term = value.trim()
+    if (term) next.set('q', term)
+    else next.delete('q')
+    const search = next.toString()
+    navigate({ pathname: '/', search: search ? `?${search}` : '' }, { replace: true })
+  }
+
   function onSearch(e) {
     e.preventDefault()
-    navigate(`/?q=${encodeURIComponent(q.trim())}#catalog`)
+    goSearch(q)
   }
 
   return (
@@ -37,8 +47,8 @@ export default function Layout() {
             <input
               type="search"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search gear, audio, workspace..."
+              onChange={(e) => { setQ(e.target.value); goSearch(e.target.value) }}
+              placeholder="Search products..."
               aria-label="Search products"
               className="w-full bg-slate-100 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-slate-400"
             />

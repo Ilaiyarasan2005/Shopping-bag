@@ -268,3 +268,52 @@ begin
     revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
   end if;
 end $$;
+
+
+-- ---------------------------------------------------------------------
+-- 7. HOMEPAGE BANNERS
+--    The newest active banner is shown on the homepage.
+--    Public read; admin-only write. Images: JPG/PNG/WebP/GIF, max 5 MB.
+-- ---------------------------------------------------------------------
+
+create table if not exists banners (
+  id          uuid primary key default gen_random_uuid(),
+  image_url   text not null check (image_url ~ '^https://'),
+  title       text not null default '',
+  link_url    text not null default '' check (link_url = '' or link_url ~ '^https://'),
+  is_active   boolean not null default true,
+  sort_order  integer not null default 0,
+  created_at  timestamptz not null default now()
+);
+
+alter table banners enable row level security;
+
+drop policy if exists "banners_public_read" on banners;
+drop policy if exists "banners_admin_write" on banners;
+
+create policy "banners_public_read" on banners
+  for select using (is_active = true or is_admin());
+create policy "banners_admin_write" on banners
+  for all using (is_admin()) with check (is_admin());
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('banners', 'banners', true, 5242880,
+        array['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "banner_images_public_read"  on storage.objects;
+drop policy if exists "banner_images_admin_insert" on storage.objects;
+drop policy if exists "banner_images_admin_update" on storage.objects;
+drop policy if exists "banner_images_admin_delete" on storage.objects;
+
+create policy "banner_images_public_read" on storage.objects
+  for select using (bucket_id = 'banners');
+create policy "banner_images_admin_insert" on storage.objects
+  for insert with check (bucket_id = 'banners' and is_admin());
+create policy "banner_images_admin_update" on storage.objects
+  for update using (bucket_id = 'banners' and is_admin());
+create policy "banner_images_admin_delete" on storage.objects
+  for delete using (bucket_id = 'banners' and is_admin());

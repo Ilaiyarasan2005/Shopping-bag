@@ -72,3 +72,12 @@ export function buildWhatsAppMessage(product, order) {
 export function whatsappUrl(text) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`
 }
+
+// Case-insensitive search over name, description, category, badge and size
+export function matchesSearch(product, query) {
+  const q = (query || '').trim().toLowerCase()
+  if (!q) return true
+  return [product.name, product.description, product.category, product.badge, product.size].some((v) =>
+    String(v || '').toLowerCase().includes(q)
+  )
+}
