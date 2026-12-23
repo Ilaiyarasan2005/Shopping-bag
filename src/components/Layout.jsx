@@ -2,14 +2,20 @@ import { useState } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 import { CATEGORIES, SHOP_NAME, whatsappUrl } from '../lib/utils'
 import { ChatIcon } from './icons'
+<<<<<<< HEAD
 import { useCart } from '../lib/cart'
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 
 export default function Layout() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const [q, setQ] = useState(params.get('q') || '')
+<<<<<<< HEAD
   const bagItems = useCart()
   const bagCount = bagItems.reduce((n, i) => n + i.quantity, 0)
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 
   // Live search: results update while typing. Keeps the current category filter.
   function goSearch(value) {
@@ -36,6 +42,7 @@ export default function Layout() {
               <span className="w-11 h-11 rounded-xl bg-brand-ink text-white font-extrabold text-xl flex items-center justify-center shrink-0">S</span>
               <span className="text-xl font-bold tracking-tight truncate">{SHOP_NAME}</span>
             </Link>
+<<<<<<< HEAD
             <div className="flex items-center gap-2 shrink-0">
               <Link to="/bag" aria-label="Bag" className="relative p-2 rounded-full hover:bg-slate-100">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -57,6 +64,16 @@ export default function Layout() {
                 WhatsApp
               </a>
             </div>
+=======
+            <a
+              href={whatsappUrl('Hello, I have a question')}
+              target="_blank"
+              rel="noreferrer"
+              className="bg-brand-ink text-white font-semibold px-5 py-2.5 rounded-full text-sm shrink-0"
+            >
+              WhatsApp
+            </a>
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
           </div>
 
           <form onSubmit={onSearch} className="mt-4">

@@ -42,6 +42,10 @@ export default function Home() {
     return arr
   }, [products, q, sort])
 
+<<<<<<< HEAD
+=======
+  const heroImage = products?.find((p) => p.image_url)?.image_url
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
   const trending = (products || []).slice(0, 4)
 
   return (
@@ -63,6 +67,16 @@ export default function Home() {
         <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
           <span>✓ Simple ordering</span><span>✓ Personal support</span><span>✓ No online payment</span>
         </p>
+<<<<<<< HEAD
+=======
+        <div className="relative mt-8 rounded-2xl overflow-hidden bg-slate-100 aspect-[4/3] sm:aspect-[16/7]">
+          {heroImage && <img src={heroImage} alt="" className="w-full h-full object-cover" />}
+          <div className="absolute left-4 bottom-4 bg-white px-5 py-4 rounded-xl shadow-sm">
+            <p className="text-xl font-extrabold">Good finds.</p>
+            <p className="text-amber-600 font-semibold">Better prices.</p>
+          </div>
+        </div>
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
       </section>
 
       <section className="max-w-6xl mx-auto px-4 mt-8 grid sm:grid-cols-3 gap-5 border-b border-slate-200 pb-8">

@@ -45,6 +45,7 @@ export function validateOrder({ customer_name, mobile, address, pincode }) {
   return null
 }
 
+<<<<<<< HEAD
 // Base URL of the live site, used for product page links in WhatsApp messages
 export function siteBase() {
   const env = import.meta.env.VITE_SITE_URL
@@ -92,6 +93,30 @@ export function buildWhatsAppMessage(product, order) {
     total: product.total,
     customer: order,
   })
+=======
+export function buildWhatsAppMessage(product, order) {
+  const lines = []
+  // Image link first: WhatsApp shows it as a picture preview in the chat
+  if (product.image_url) lines.push(product.image_url, '')
+  lines.push(
+    '🛒 *New Order*',
+    '',
+    `Product ID: ${product.id}`,
+    `Product: ${product.name}`,
+    `Size: ${product.size || '-'}`,
+    `Quantity: ${product.quantity}`,
+    `Unit price: ${formatPrice(product.price)}`,
+    `Total: ${formatPrice(product.total)}`,
+    '',
+    `Customer: ${order.customer_name}`,
+    `Mobile: ${order.mobile}`,
+    `Address: ${order.address}`,
+    `Pincode: ${order.pincode}`,
+    '',
+    `Order ID: ${order.id}`
+  )
+  return lines.join('\n')
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 }
 
 export function whatsappUrl(text) {

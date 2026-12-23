@@ -317,6 +317,7 @@ create policy "banner_images_admin_update" on storage.objects
   for update using (bucket_id = 'banners' and is_admin());
 create policy "banner_images_admin_delete" on storage.objects
   for delete using (bucket_id = 'banners' and is_admin());
+<<<<<<< HEAD
 
 
 -- ---------------------------------------------------------------------
@@ -423,3 +424,5 @@ $$;
 
 revoke all on function place_order_cart(text, text, text, text, jsonb) from public;
 grant execute on function place_order_cart(text, text, text, text, jsonb) to anon, authenticated;
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3

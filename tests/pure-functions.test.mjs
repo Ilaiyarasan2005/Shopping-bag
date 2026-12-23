@@ -1,15 +1,24 @@
+<<<<<<< HEAD
 // Unit tests for pure helper functions and the cart store. Run with: npm test
+=======
+// Unit tests for pure helper functions. Run with: npm test
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
+<<<<<<< HEAD
 // Load src/lib/utils.js without Vite: replace the Vite env reads and the site.js re-export
+=======
+// Load src/lib/utils.js without Vite: replace import.meta.env and the site.js re-export
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 const here = dirname(fileURLToPath(import.meta.url))
 let src = readFileSync(join(here, '..', 'src', 'lib', 'utils.js'), 'utf8')
 src = src
   .replace(/import\.meta\.env\.VITE_WHATSAPP_NUMBER \|\| '919514732936'/, "'919514732936'")
+<<<<<<< HEAD
   .replace(/import\.meta\.env\.VITE_SITE_URL/g, 'undefined')
   .replace("export { SHOP_NAME } from './site.js'", "export const SHOP_NAME = 'Shopping Bag'")
 const u = await import('data:text/javascript,' + encodeURIComponent(src))
@@ -26,6 +35,22 @@ test('validateOrder rejects bad mobile, pincode, address and name', () => {
   assert.match(u.validateOrder({ ...customer, pincode: '12345' }), /pincode/)
   assert.match(u.validateOrder({ ...customer, address: 'short' }), /address/)
   assert.match(u.validateOrder({ ...customer, customer_name: '   ' }), /name/)
+=======
+  .replace("export { SHOP_NAME } from './site.js'", "export const SHOP_NAME = 'Shopping Bag'")
+const u = await import('data:text/javascript,' + encodeURIComponent(src))
+
+test('validateOrder accepts a correct order', () => {
+  assert.equal(u.validateOrder({ customer_name: 'Ravi', mobile: '9876543210', address: '12 Main Street, Salem', pincode: '636001' }), null)
+})
+
+test('validateOrder rejects bad mobile, pincode, address and name', () => {
+  const base = { customer_name: 'Ravi', mobile: '9876543210', address: '12 Main Street, Salem', pincode: '636001' }
+  assert.match(u.validateOrder({ ...base, mobile: '1234567890' }), /mobile/)
+  assert.match(u.validateOrder({ ...base, mobile: '98765' }), /mobile/)
+  assert.match(u.validateOrder({ ...base, pincode: '12345' }), /pincode/)
+  assert.match(u.validateOrder({ ...base, address: 'short' }), /address/)
+  assert.match(u.validateOrder({ ...base, customer_name: '   ' }), /name/)
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 })
 
 test('clampQty keeps quantity between 1 and the available stock', () => {
@@ -48,6 +73,7 @@ test('formatPrice uses rupee sign and Indian digit grouping', () => {
   assert.equal(u.formatPrice(null), '₹0')
 })
 
+<<<<<<< HEAD
 test('single-product WhatsApp message starts with the product page link and says Order ID: Coming soon', () => {
   const msg = u.buildWhatsAppMessage(
     { id: 'P1023', name: 'Kurti', size: 'M', price: 599, quantity: 2, total: 1198, image_url: 'https://img.example/p.jpg' },
@@ -80,12 +106,42 @@ test('multi-line order message lists every item with its product page link and g
 
 test('whatsappUrl encodes the message text', () => {
   assert.equal(u.whatsappUrl('Hi & bye'), 'https://wa.me/919514732936?text=Hi%20%26%20bye')
+=======
+test('WhatsApp message puts the product image first and includes quantity and total', () => {
+  const msg = u.buildWhatsAppMessage(
+    { id: 'P1', name: 'Kurti', size: 'M', price: 599, quantity: 2, total: 1198, image_url: 'https://img.example/p.jpg' },
+    { id: 'o1', customer_name: 'Ravi', mobile: '9876543210', address: '12 Main Street, Salem', pincode: '636001' }
+  )
+  assert.ok(msg.startsWith('https://img.example/p.jpg'))
+  assert.match(msg, /Quantity: 2/)
+  assert.match(msg, /Total: ₹1,198/)
+  assert.match(msg, /Order ID: o1/)
+  assert.ok(msg.includes('\n'))
+})
+
+test('WhatsApp message works without an image', () => {
+  const msg = u.buildWhatsAppMessage(
+    { id: 'P1', name: 'Kurti', size: '', price: 599, quantity: 1, total: 599, image_url: '' },
+    { id: 'o1', customer_name: 'Ravi', mobile: '9876543210', address: '12 Main Street, Salem', pincode: '636001' }
+  )
+  assert.ok(msg.startsWith('🛒 *New Order*'))
+  assert.match(msg, /Size: -/)
+})
+
+test('whatsappUrl encodes the message text', () => {
+  const url = u.whatsappUrl('Hi & bye')
+  assert.equal(url, 'https://wa.me/919514732936?text=Hi%20%26%20bye')
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 })
 
 test('matchesSearch finds products by name, category, badge, size and description', () => {
   const p = { name: 'Elegant Floral Kurti', description: 'Soft cotton', category: 'Women', badge: 'Bestseller', size: 'S,M,L' }
   assert.equal(u.matchesSearch(p, ''), true)
   assert.equal(u.matchesSearch(p, '   '), true)
+<<<<<<< HEAD
+=======
+  assert.equal(u.matchesSearch(p, 'floral'), true)
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
   assert.equal(u.matchesSearch(p, 'FLORAL'), true)
   assert.equal(u.matchesSearch(p, 'women'), true)
   assert.equal(u.matchesSearch(p, 'bestseller'), true)
@@ -98,6 +154,7 @@ test('matchesSearch does not crash on missing fields', () => {
   assert.equal(u.matchesSearch({ name: 'Shirt' }, 'shirt'), true)
   assert.equal(u.matchesSearch({ name: 'Shirt', description: null, category: null }, 'xyz'), false)
 })
+<<<<<<< HEAD
 
 // ---- Cart store (uses an in-memory localStorage stand-in) ----
 const memory = new Map()
@@ -136,3 +193,5 @@ test('cart ignores corrupted storage and never stores prices', () => {
   assert.deepEqual(Object.keys(stored[0]).sort(), ['id', 'quantity', 'size'])
   cart.clearCart()
 })
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3

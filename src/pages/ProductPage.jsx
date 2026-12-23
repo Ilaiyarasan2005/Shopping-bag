@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
+<<<<<<< HEAD
 import { Link, useNavigate, useParams } from 'react-router-dom'
+=======
+import { Link, useParams } from 'react-router-dom'
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 import { supabase } from '../lib/supabase'
 import { formatPrice, discountPercent, MAX_QTY } from '../lib/utils'
 import QuantityStepper from '../components/QuantityStepper'
 import { productFaq } from '../lib/site'
 import { useSeo } from '../lib/seo'
+<<<<<<< HEAD
 import { addToCart } from '../lib/cart'
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 
 // products.size holds the offered sizes, comma separated (e.g. "S,M,L")
 function parseSizes(value) {
@@ -17,18 +24,27 @@ function parseSizes(value) {
 
 export default function ProductPage() {
   const { id } = useParams()
+<<<<<<< HEAD
   const navigate = useNavigate()
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
   const [product, setProduct] = useState(null)
   const [state, setState] = useState('loading')
   const [qty, setQty] = useState(1)
   const [size, setSize] = useState('')
+<<<<<<< HEAD
   const [added, setAdded] = useState(false)
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
 
   useEffect(() => {
     setState('loading')
     setQty(1)
     setSize('')
+<<<<<<< HEAD
     setAdded(false)
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
     supabase
       .from('products')
       .select('*')
@@ -67,11 +83,14 @@ export default function ProductPage() {
   const buyHref =
     `/buy/${product.id}?qty=${qty}` + (size ? `&size=${encodeURIComponent(size)}` : '')
 
+<<<<<<< HEAD
   function handleAddToBag() {
     addToCart({ id: product.id, size, quantity: qty })
     setAdded(true)
   }
 
+=======
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
   return (
     <div className="max-w-6xl mx-auto px-4 py-6">
       <Link to="/#catalog" className="text-sm text-slate-600 hover:text-brand-ink">← Back to collection</Link>
@@ -114,7 +133,11 @@ export default function ProductPage() {
                   <button
                     key={s}
                     type="button"
+<<<<<<< HEAD
                     onClick={() => { setSize(s); setAdded(false) }}
+=======
+                    onClick={() => setSize(s)}
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
                     disabled={soldOut}
                     aria-pressed={size === s}
                     className={`min-w-[3rem] px-4 py-2 rounded-lg text-sm font-semibold border transition-colors disabled:opacity-40 ${
@@ -134,7 +157,11 @@ export default function ProductPage() {
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Quantity</p>
               <div className="flex items-center gap-4">
+<<<<<<< HEAD
                 <QuantityStepper value={qty} max={maxQty} onChange={(v) => { setQty(v); setAdded(false) }} />
+=======
+                <QuantityStepper value={qty} max={maxQty} onChange={setQty} />
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
                 <p className="text-sm text-slate-500">{product.stock} in stock</p>
               </div>
               <p className="mt-4 text-lg">
@@ -143,12 +170,17 @@ export default function ProductPage() {
             </div>
           )}
 
+<<<<<<< HEAD
           <div className="pt-2 space-y-3">
+=======
+          <div className="pt-2">
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
             {soldOut ? (
               <button disabled className="w-full bg-slate-300 text-white font-bold uppercase py-3.5 rounded-lg">Sold out</button>
             ) : sizeMissing ? (
               <button disabled className="w-full bg-slate-200 text-slate-500 font-bold uppercase py-3.5 rounded-lg">Choose a size</button>
             ) : (
+<<<<<<< HEAD
               <>
                 <button
                   type="button"
@@ -172,6 +204,16 @@ export default function ProductPage() {
               </>
             )}
             <p className="text-xs text-slate-500 text-center">Your order opens in WhatsApp after you enter delivery details.</p>
+=======
+              <Link
+                to={buyHref}
+                className="block text-center w-full bg-brand-gold hover:bg-yellow-400 text-brand-ink font-extrabold uppercase py-3.5 rounded-lg transition-colors"
+              >
+                Buy Now
+              </Link>
+            )}
+            <p className="text-xs text-slate-500 mt-3 text-center">Your order opens in WhatsApp after you enter delivery details.</p>
+>>>>>>> 9d7d527f211bf632ef5428eb6bc8ab184894dca3
           </div>
         </div>
       </article>
